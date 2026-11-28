@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OZAN GAME</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d18;color:#f4f6ff;font-family:Arial}header{text-align:center;padding:30px 12px;background:linear-gradient(135deg,#171d3b,#101827)}h1{font-size:clamp(38px,8vw,68px);margin:0;color:#73e0ff;letter-spacing:4px}header p{color:#b8c4e7}.wrap{max-width:1050px;margin:auto;padding:22px 16px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card,#play{background:#151d30;border:1px solid #2a3655;border-radius:15px;padding:18px}.card{min-height:180px;display:flex;flex-direction:column}.emoji{font-size:38px}p{color:#bdc8df;line-height:1.45}button{border:0;border-radius:9px;padding:12px;background:#61d8ff;color:#07111c;font-weight:bold;margin:4px;cursor:pointer}#play{display:none;margin-top:20px;text-align:center;min-height:190px}.big{font-size:28px}footer{text-align:center;color:#8290ad;padding:24px}
+</style>
+<header><h1>OZAN GAME</h1><p>Ücretsiz mini oyunlar • Macera • Araba • Beceri</p></header>
+<main class="wrap"><h2>🎮 Oyunları Keşfet</h2><div class="games">
+<article class="card"><div class="emoji">🕵️</div><h3>Komşunun Gizemi</h3><p>İpuçlarını bul ve gizemli evi keşfet.</p><button onclick="start('mystery')">Oyna</button></article>
+<article class="card"><div class="emoji">🏎️</div><h3>Turbo Araba</h3><p>Puan kazanmak için hızlan.</p><button onclick="start('car')">Oyna</button></article>
+<article class="card"><div class="emoji">🎯</div><h3>Neon Hedef</h3><p>Hedefe tıklayarak isabet topla.</p><button onclick="start('target')">Oyna</button></article>
+<article class="card"><div class="emoji">🧠</div><h3>Renkli Hafıza</h3><p>Renk sırasını aklında tut.</p><button onclick="start('memory')">Oyna</button></article>
+<article class="card"><div class="emoji">🌙</div><h3>Gece Sürüşü</h3><p>Gece yolunda puan topla.</p><button onclick="start('night')">Oyna</button></article>
+<article class="card"><div class="emoji">🚪</div><h3>Gizemli Koridor</h3><p>Doğru kapıyı seçerek çıkışı bul.</p><button onclick="start('doors')">Oyna</button></article>
+</div><section id="play"><h3 id="gameTitle"></h3><div id="gameArea"></div><button onclick="closeGame()">← Oyun listesine dön</button></section></main>
+<footer>© 2026 OZAN GAME</footer>
+<script>
+const panel=document.getElementById('play'),area=document.getElementById('gameArea'),title=document.getElementById('gameTitle');
+function start(g){panel.style.display='block';panel.scrollIntoView({behavior:'smooth'});
+if(g==='mystery'){title.textContent='Komşunun Gizemi';area.innerHTML='<p>Hangi ipucunu inceleyeceksin?</p><button onclick="result(\'Bir anahtar buldun! 🗝️\')">Masanın altına bak</button><button onclick="result(\'Bir gizemli not buldun! 📜\')">Notu oku</button><p id="result"></p>'}
+if(g==='car'||g==='night'){title.textContent=g==='car'?'Turbo Araba':'Gece Sürüşü';window.points=0;area.innerHTML='<p class="big" id="score">⭐ 0 puan</p><p>Her basışta puan kazan.</p><button onclick="scoreUp()">Hızlan! 🏎️</button>'}
+if(g==='target'){window.hits=0;title.textContent='Neon Hedef';area.innerHTML='<p>Hedefe tıkla!</p><button onclick="hit()">🎯 HEDEF</button><p id="hits">0 isabet</p>'}
+if(g==='memory'){title.textContent='Renkli Hafıza';area.innerHTML='<p id="seq">Başlamak için bas.</p><button onclick="showSeq()">Renkleri göster</button>'}
+if(g==='doors'){title.textContent='Gizemli Koridor';area.innerHTML='<p>Bir kapı seç. Hangisi çıkış?</p><button onclick="door(1)">1. Kapı</button><button onclick="door(2)">2. Kapı</button><button onclick="door(3)">3. Kapı</button><p id="doorResult"></p>'}}
+function result(t){document.getElementById('result').textContent=t}
+function scoreUp(){document.getElementById('score').textContent='⭐ '+(++window.points)+' puan'}
+function hit(){document.getElementById('hits').textContent=(++window.hits)+' isabet'}
+function showSeq(){let e=document.getElementById('seq');e.textContent='🔴 🔵 🟢 🟡';setTimeout(()=>{if(e.isConnected)e.textContent='Şimdi sırayı hatırla!'},1800)}
+function door(n){document.getElementById('doorResult').textContent=n===2?'Tebrikler, çıkışı buldun! 🏆':'Bu kapı çıkmaz sokak. Tekrar dene!'}
+function closeGame(){panel.style.display='none'}
+</script></html>
