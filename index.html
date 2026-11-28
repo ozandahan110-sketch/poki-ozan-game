@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OZAN GAME | Oyun Dünyası</title>
+<style>
+:root{--bg:#07132c;--panel:#0d1d3d;--panel2:#10264b;--text:#f7f9ff;--muted:#aab8d5;--purple:#702cff;--cyan:#16c8ff;--line:#243b68}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#17376d 0,#08152f 48%,#050d20 100%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{height:auto;min-height:82px;padding:14px 22px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #263a62;background:#08142bea;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.logo{font-size:clamp(25px,4vw,40px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;white-space:nowrap;text-shadow:0 0 18px #8d43ff}.logo span{color:#b14cff}.tagline{font-size:11px;color:#c7d4ee;margin-top:-2px}
+.search{flex:1;max-width:540px;margin:auto;display:flex;background:#0d1d3b;border:1px solid #344b7a;border-radius:28px;padding:7px 14px}.search input{width:100%;background:none;border:0;outline:0;color:white;font-size:15px}.search button{background:none;border:0;color:white;font-size:20px;cursor:pointer}
+.toplinks{display:flex;gap:10px}.toplinks button,.back{border:0;border-radius:24px;background:#6425ed;color:white;padding:11px 16px;font-weight:bold;cursor:pointer}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px;max-width:1600px;margin:auto;padding:18px}
+aside{background:#091832;border:1px solid #1c3157;border-radius:16px;padding:15px;height:max-content;position:sticky;top:100px}
+aside h3{font-size:13px;color:#8fa4ca;text-transform:uppercase;letter-spacing:1px;margin:5px 8px 12px}
+.navbtn{width:100%;border:0;background:transparent;color:#eaf0ff;padding:12px 10px;text-align:left;border-radius:10px;cursor:pointer;font-weight:700;margin:2px 0}.navbtn:hover,.navbtn.active{background:#5521cb;box-shadow:0 0 18px #5424c866}
+main{min-width:0}.hero{min-height:220px;border-radius:18px;overflow:hidden;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(110deg,#112d62,#4420a4 58%,#0d6b9a);border:1px solid #4262a0;box-shadow:0 12px 32px #0005;position:relative}
+.hero:after{content:"🎮 🚗 ⚽ 🧭";position:absolute;right:20px;bottom:8px;font-size:clamp(35px,6vw,75px);opacity:.75;filter:drop-shadow(0 4px 8px #0008)}
+.hero h1{font-size:clamp(32px,5vw,58px);margin:0 0 8px;font-weight:1000;font-style:italic;text-shadow:0 4px 12px #0008}.hero h1 span{color:#e6baff}.hero p{font-size:clamp(14px,2vw,19px);max-width:560px;color:#e3eaff;margin:0 0 18px}.hero .cta{background:#ffcf22;color:#15172a;border:0;border-radius:22px;padding:12px 22px;font-weight:900;cursor:pointer}
+h2{font-size:23px;margin:25px 0 13px}.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.cat{min-height:140px;border:1px solid #ffffff40;border-radius:16px;padding:16px;color:white;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 18px #0004;transition:.18s}.cat:hover,.game:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.cat .emoji{font-size:39px}.cat strong{font-size:19px;text-shadow:0 2px 5px #0009}.cat small{font-size:12px;opacity:.9}
+.action{background:linear-gradient(140deg,#ed263d,#781b47)}.drive{background:linear-gradient(140deg,#04a9ec,#073f9d)}.aim{background:linear-gradient(140deg,#16b94f,#075b45)}.football{background:linear-gradient(140deg,#e99a12,#9c4a06)}.adventure{background:linear-gradient(140deg,#a735ed,#42127f)}
+.games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.game{border:1px solid #49628c;background:#11264a;border-radius:14px;overflow:hidden;cursor:pointer;transition:.18s;min-width:0}.thumb{height:115px;display:grid;place-items:center;font-size:55px;background:linear-gradient(135deg,#244b87,#17254b)}.game:nth-child(5n+2) .thumb{background:linear-gradient(135deg,#087c9b,#17386a)}.game:nth-child(5n+3) .thumb{background:linear-gradient(135deg,#5c3199,#182b58)}.game:nth-child(5n+4) .thumb{background:linear-gradient(135deg,#9b5116,#37224b)}.game:nth-child(5n+5) .thumb{background:linear-gradient(135deg,#126b50,#19365a)}.game .info{padding:10px}.game strong{display:block;font-size:14px}.game small{color:#b8c8e5}
+.hidden{display:none!important}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}
+#gameView{background:#0b1b38;border:1px solid #2b426d;border-radius:18px;padding:18px;margin-top:8px}#gameView h2{margin:5px 0}.gamebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#playArea{height:min(62vh,480px);min-height:300px;border-radius:14px;background:linear-gradient(#173c72,#0b1a38);border:1px solid #385580;display:grid;place-items:center;overflow:hidden;position:relative}
+#playCanvas{width:100%;height:100%;display:block;touch-action:manipulation}
+.instructions{text-align:center;color:#c8d6ef;font-size:14px;margin:12px 0 2px}
+footer{text-align:center;color:#7f94bb;font-size:12px;padding:25px}
+@media(max-width:1050px){.games{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){header{flex-wrap:wrap;padding:12px}.search{order:3;max-width:none;flex-basis:100%}.toplinks{margin-left:auto}.layout{grid-template-columns:1fr;padding:10px}aside{position:static;display:flex;overflow:auto;gap:5px;padding:8px}aside h3{display:none}.navbtn{white-space:nowrap;width:auto}.categories{grid-template-columns:repeat(2,1fr)}.games{grid-template-columns:repeat(2,1fr)}.hero{min-height:190px;padding:20px}.hero:after{font-size:35px;right:10px}.thumb{height:100px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">OZAN <span>GAME</span></div><div class="tagline">Oyun dünyasının eğlenceli adresi!</div></div>
+ <div class="search"><input id="search" placeholder="Oyun ara..." aria-label="Oyun ara"><button id="searchBtn">⌕</button></div>
+ <div class="toplinks"><button id="homeBtn">⌂ Ana Sayfa</button></div>
+</header>
+<div class="layout">
+<aside>
+ <h3>Menü</h3>
+ <button class="navbtn active" data-cat="all">🏠 Ana Sayfa</button>
+ <button class="navbtn" data-cat="action">👊 Aksiyon</button>
+ <button class="navbtn" data-cat="drive">🚗 Sürüş</button>
+ <button class="navbtn" data-cat="aim">🎯 Hedef Oyunları</button>
+ <button class="navbtn" data-cat="football">⚽ Football</button>
+ <button class="navbtn" data-cat="adventure">🧭 Macera</button>
+</aside>
+<main>
+ <section id="homeView">
+  <div class="hero"><div><h1>OZAN <span>GAME</span></h1><p>Her türden oyun, tek adreste! Sevdiğin kategoriyi seç, oyununu bul ve hemen oyna.</p><button class="cta" id="exploreBtn">Hemen Oyna! ▶</button></div></div>
+  <h2>🎮 Oyun Kategorileri</h2>
+  <div class="categories" id="categories">
+   <button class="cat action" data-open="action"><span class="emoji">👊</span><strong>Aksiyon Oyunları</strong><small>Hareket ve heyecan</small></button>
+   <button class="cat drive" data-open="drive"><span class="emoji">🏎️</span><strong>Sürüş Oyunları</strong><small>Yarış, drift ve park</small></button>
+   <button class="cat aim" data-open="aim"><span class="emoji">🎯</span><strong>Hedef Oyunları</strong><small>Refleks ve isabet</small></button>
+   <button class="cat football" data-open="football"><span class="emoji">⚽</span><strong>Football Oyunları</strong><small>Penaltı ve futbol</small></button>
+   <button class="cat adventure" data-open="adventure"><span class="emoji">🧭</span><strong>Macera Oyunları</strong><small>Keşfet ve bulmacaları çöz</small></button>
+  </div>
+  <div class="sectionhead"><h2>🔥 Popüler Oyunlar</h2><span class="muted">Bir oyun seç ve oyna</span></div>
+  <div class="games" id="popularGames"></div>
+ </section>
+ <section id="categoryView" class="hidden">
+  <div class="sectionhead"><div><button class="back" id="backHome">← Ana Sayfa</button><h2 id="categoryTitle"></h2><p class="muted" id="categoryDesc"></p></div></div>
+  <div class="games" id="categoryGames"></div>
+ </section>
+ <section id="gameView" class="hidden">
+  <div class="gamebar"><div><button class="back" id="backCategory">← Oyunlara Dön</button><h2 id="gameTitle"></h2></div><button class="back" id="restart">↻ Yeniden Başlat</button></div>
+  <div id="playArea"><canvas id="playCanvas"></canvas></div>
+  <p class="instructions" id="instructions"></p>
+ </section>
+</main>
+</div>
+<footer>OZAN GAME • Bağımsız oyun eğlence sitesi</footer>
+<script>
+const categories={
+ action:{title:"👊 Aksiyon Oyunları",desc:"Hızını ve reflekslerini dene.",games:[["Zıplayan Kahraman","🦸","platform"],["Balon Patlat","🎈","pop"],["Engellerden Kaç","🏃","dodge"],["Yıldız Topla","⭐","collect"]]},
+ drive:{title:"🚗 Sürüş Oyunları",desc:"Yollara çık, araçları kontrol et.",games:[["Trafikte Sürüş","🏎️","drive"],["Park Ustası","🚙","park"],["Turbo Yol","🚕","drive2"],["Mini Yarış","🏁","drive"]]},
+ aim:{title:"🎯 Hedef Oyunları",desc:"Güvenli hedef ve refleks oyunları.",games:[["Renkli Hedefler","🎯","target"],["Balon Avı","🎈","pop"],["Hızlı Tıklama","✨","click"],["Yıldız Yakala","🌟","collect"]]},
+ football:{title:"⚽ Football Oyunları",desc:"Penaltı çek ve gol at.",games:[["Penaltı Ustası","⚽","penalty"],["Kaleci Ol","🧤","keeper"],["Top Sektir","⚽","bounce"],["Gol Yarışı","🥅","penalty"]]},
+ adventure:{title:"🧭 Macera Oyunları",desc:"Labirentleri keşfet ve yıldızları topla.",games:[["Labirent Kaşifi","🗺️","maze"],["Hazine Yolu","💎","collect"],["Orman Macerası","🌳","platform"],["Gizemli Kapı","🚪","maze"]]}
+};
+const allGames=Object.entries(categories).flatMap(([cat,data])=>data.games.map(g=>({name:g[0],emoji:g[1],type:g[2],cat})));
+const $=id=>document.getElementById(id);let currentCat="all",currentGame=null,anim=null,score=0,objects=[],player={x:0,y:0,vx:0,vy:0},keys={};
+function gameCard(g){let b=document.createElement("button");b.className="game";b.innerHTML=`<div class="thumb">${g.emoji}</div><div class="info"><strong>${g.name}</strong><small>${categories[g.cat].title.replace(/^[^ ]+ /,"")}</small></div>`;b.onclick=()=>openGame(g);return b}
+function renderGames(target,list){$(target).innerHTML="";list.forEach(g=>$(target).appendChild(gameCard(g)))}
+function show(which){["homeView","categoryView","gameView"].forEach(id=>$(id).classList.toggle("hidden",id!==which))}
+function openCategory(cat){currentCat=cat;let d=categories[cat];$("categoryTitle").textContent=d.title;$("categoryDesc").textContent=d.desc;renderGames("categoryGames",allGames.filter(g=>g.cat===cat));show("categoryView");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.cat===cat))}
+function home(){currentCat="all";show("homeView");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="all"))}
+function openGame(g){currentGame=g;score=0;$("gameTitle").textContent=g.emoji+" "+g.name;$("instructions").textContent=help(g.type);show("gameView");startGame()}
+function help(t){return ({drive:"← → veya A / D ile aracı sağa sola sür. Engellerden kaç!",drive2:"Ekrana dokun veya tıkla; aracını yönlendir ve puan topla.",park:"Ok tuşlarıyla aracı park alanına götür.",target:"Beliren renkli hedeflere tıkla. Her isabet puan kazandırır.",pop:"Balonlara tıklayarak patlat ve puan topla.",click:"Parlayan yıldızlara olabildiğince hızlı tıkla.",collect:"Ok tuşlarıyla hareket et ve yıldızları topla.",penalty:"Kaleye tıklayarak şut çek. Gol yapmaya çalış!",keeper:"Kaleye gelen toplara tıklayarak kurtarış yap.",bounce:"Topa tıklayarak sektir ve düşürmemeye çalış.",maze:"Ok tuşlarıyla labirentte ilerle ve çıkışa ulaş.",platform:"← → ile ilerle, ↑ veya boşluk ile zıpla.",dodge:"← → ile hareket et ve düşen şekillerden kaç."})[t]||"Ekrana tıklayarak oyna!"}
+function startGame(){if(anim)cancelAnimationFrame(anim);let c=$("playCanvas"),area=$("playArea"),w=area.clientWidth,h=area.clientHeight;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;let ctx=c.getContext("2d");ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);let W=w,H=h,t=currentGame.type;score=0;objects=[];player={x:W/2,y:H-55,vx:0,vy:0};let frame=0,ended=false;
+function text(s,x,y,size=22,color="#fff"){ctx.fillStyle=color;ctx.font=`bold ${size}px Arial`;ctx.textAlign="center";ctx.fillText(s,x,y)}
+function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function draw(){ctx.clearRect(0,0,W,H);let grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,"#173d73");grd.addColorStop(1,"#07152e");ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);frame++;
+text("PUAN: "+score,W/2,30,19,"#ffe16b");
+if(["target","pop","click","penalty","keeper","bounce"].includes(t)){
+ if(frame%48===1||objects.length===0){objects.push({x:35+Math.random()*(W-70),y:65+Math.random()*(H-130),r:18+Math.random()*13,life:180})}
+ objects.forEach(o=>{o.life--;circle(o.x,o.y,o.r,t==="penalty"||t==="keeper"||t==="bounce"?"#fff":"#ffcf35");text(t==="penalty"||t==="keeper"||t==="bounce"?"⚽":t==="pop"?"🎈":"★",o.x,o.y+8,25,"#fff")});objects=objects.filter(o=>o.life>0);
+ text(t==="penalty"?"KALEYE ŞUT ÇEK!":t==="keeper"?"TOPU KURTAR!":"HEDEFE TIKLA",W/2,H-20,15,"#cfe3ff");
+ }else if(t==="maze"){
+ let cell=Math.min(W/8,H/7),ox=(W-cell*8)/2,oy=(H-cell*7)/2;let map=["########","#..#...#","#..#.#.#","#....#.#","##.#...#","#....#E#","########"];
+ map.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==="#")rect(ox+x*cell,oy+y*cell,cell-2,cell-2,"#5776a8");else if(v==="E")text("🚪",ox+x*cell+cell/2,oy+y*cell+cell*.75,cell*.7)}));
+ if(!player.mx){player.mx=1;player.my=1}text("🧑",ox+player.mx*cell+cell/2,oy+player.my*cell+cell*.75,cell*.7);text("ÇIKIŞA ULAŞ!",W/2,H-12,14);
+ }else{
+ // driving, platform, dodge and collect mini-games
+ if(frame%42===0)objects.push({x:25+Math.random()*(W-50),y:-20,r:14+Math.random()*10});
+ objects.forEach(o=>{o.y+=3.2;circle(o.x,o.y,o.r,"#ff8b45");text(t==="drive"||t==="drive2"||t==="park"?"🚧":t==="platform"?"⭐":"⬤",o.x,o.y+7,22)});
+ objects=objects.filter(o=>o.y<H+30);
+ if(keys.ArrowLeft||keys.a)player.x-=5;if(keys.ArrowRight||keys.d)player.x+=5;if(keys.ArrowUp||keys[" "])player.y-=4;if(keys.ArrowDown)player.y+=4;
+ player.x=Math.max(25,Math.min(W-25,player.x));player.y=Math.max(55,Math.min(H-30,player.y));
+ text(t==="drive"||t==="drive2"||t==="park"?"🚗":t==="platform"?"🦸":t==="dodge"?"🏃":"⭐",player.x,player.y+8,38);
+ objects.forEach(o=>{if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+20){if(t==="collect"||t==="platform"){score++;o.y=H+99}else{score=Math.max(0,score-1);o.y=H+99}}});
+ if(frame%60===0)score++;
+ }
+ if(!ended)anim=requestAnimationFrame(draw)
+}
+c.onclick=e=>{let r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(t==="maze"){let cell=Math.min(W/8,H/7),ox=(W-cell*8)/2,oy=(H-cell*7)/2;let mx=Math.round((x-ox)/cell),my=Math.round((y-oy)/cell);if(mx>=1&&mx<=6&&my>=1&&my<=5){player.mx=mx;player.my=my;if(mx===6&&my===5){score+=10;player.mx=1;player.my=1}}}else if(["target","pop","click","penalty","keeper","bounce"].includes(t)){let i=objects.findIndex(o=>Math.hypot(o.x-x,o.y-y)<o.r+15);if(i>=0){objects.splice(i,1);score++}else if(t==="penalty"||t==="keeper")score++}else{player.x=x;player.y=y}};
+draw()}
+document.addEventListener("keydown",e=>{keys[e.key]=true;if(e.key===" "||e.key.startsWith("Arrow"))e.preventDefault()});document.addEventListener("keyup",e=>keys[e.key]=false);
+$("popularGames").innerHTML="";allGames.slice(0,10).forEach(g=>$("popularGames").appendChild(gameCard(g)));
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openCategory(b.dataset.open));document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>b.dataset.cat==="all"?home():openCategory(b.dataset.cat));
+$("homeBtn").onclick=home;$("exploreBtn").onclick=()=>openCategory("drive");$("backHome").onclick=home;$("backCategory").onclick=()=>openCategory(currentCat);$("restart").onclick=()=>startGame();
+function search(){let q=$("search").value.trim().toLocaleLowerCase("tr");if(!q){home();return}let found=allGames.filter(g=>g.name.toLocaleLowerCase("tr").includes(q)||categories[g.cat].title.toLocaleLowerCase("tr").includes(q));$("categoryTitle").textContent="🔎 Arama Sonuçları";$("categoryDesc").textContent=found.length?`“${q}” için bulunan oyunlar`:"Bu aramayla eşleşen oyun bulunamadı.";renderGames("categoryGames",found);currentCat="all";show("categoryView")}
+$("searchBtn").onclick=search;$("search").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+window.addEventListener("resize",()=>{if(!$("gameView").classList.contains("hidden")&&currentGame)startGame()});
+</script>
+</body></html>
