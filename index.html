@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OZAN GAME 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1d;color:white;font-family:Arial,sans-serif}
+header{padding:20px 5%;background:#101a35;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #263d70}
+.logo{font-size:30px;font-weight:900;color:#25d9ff}
+button{background:linear-gradient(120deg,#1766a8,#7044c5);border:0;color:white;padding:12px 17px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{filter:brightness(1.3)}
+main{max-width:1150px;margin:auto;padding:25px 16px}
+.hero{padding:35px 25px;border-radius:20px;background:linear-gradient(120deg,#14335b,#38205e);margin-bottom:25px}
+.hero h1{font-size:clamp(35px,7vw,65px);margin:5px 0}
+.hero p{color:#c7d7f5}
+.categories,.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.category,.game{padding:22px;border:1px solid #344d80;border-radius:16px;background:#14213e;cursor:pointer}
+.category:hover,.game:hover{border-color:#25d9ff;transform:translateY(-3px)}
+.category .emoji,.game .emoji{font-size:38px}
+.category h3,.game h3{margin-bottom:5px}
+small{color:#aebfdf}
+.view{display:none}.view.active{display:block}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar h2{margin-right:auto}
+#stage{height:min(65vw,570px);min-height:330px;background:#10182b;border:2px solid #354c7b;border-radius:15px;overflow:hidden;position:relative}
+#stage canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#091329dd;padding:9px;border-radius:8px;font-weight:bold}
+.help{color:#bdc9df;margin:12px 0}
+@media(max-width:550px){header{padding:14px}.logo{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">OZAN GAME</div>
+ <button onclick="home()">⌂ Ana Sayfa</button>
+</header>
+<main>
+<section id="home" class="view active">
+ <div class="hero">
+  <small>3D OYUN DÜNYASI</small>
+  <h1>OZAN GAME</h1>
+  <p>Oyununu seç, maceraya başla!</p>
+ </div>
+ <h2>Oyun Kategorileri</h2>
+ <div class="categories">
+  <div class="category" onclick="category('drive')"><div class="emoji">🏎️</div><h3>Sürüş Oyunları</h3><small>3D araba oyunları</small></div>
+  <div class="category" onclick="category('football')"><div class="emoji">⚽</div><h3>Football Oyunları</h3><small>3D futbol oyunları</small></div>
+  <div class="category" onclick="category('action')"><div class="emoji">⚡</div><h3>Aksiyon Oyunları</h3><small>Macera ve beceri</small></div>
+  <div class="category" onclick="category('target')"><div class="emoji">🎯</div><h3>Hedef Oyunları</h3><small>Hedef ve refleks</small></div>
+  <div class="category" onclick="category('adventure')"><div class="emoji">🧭</div><h3>Macera Oyunları</h3><small>Keşif ve bulmaca</small></div>
+ </div>
+</section>
+
+<section id="catalog" class="view">
+ <div class="toolbar"><button onclick="home()">← Geri</button><h2 id="categoryTitle"></h2></div>
+ <div class="games" id="gameCards"></div>
+</section>
+
+<section id="playing" class="view">
+ <div class="toolbar">
+  <button onclick="backCatalog()">← Oyunlara dön</button>
+  <h2 id="playingTitle">Oyun</h2>
+ </div>
+ <div id="stage"><div id="hud"></div></div>
+ <div id="controls"></div>
+ <p class="help" id="instructions"></p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const data={
+ drive:{title:"🏎️ Sürüş Oyunları",games:[["car","3D Araba Sürüşü","🚗"],["race","3D Pist Yarışı","🏁"]]},
+ football:{title:"⚽ Football Oyunları",games:[["football","3D Futbol","⚽"],["penalty","Penaltı Oyunu","🥅"]]},
+ action:{title:"⚡ Aksiyon Oyunları",games:[["runner","Neon Koşucu","🏃"]]},
+ target:{title:"🎯 Hedef Oyunları",games:[["target","Renkli Hedefler","🎯"]]},
+ adventure:{title:"🧭 Macera Oyunları",games:[["adventure","Keşif Dünyası","🗺️"]]}
+};
+let selected="drive",cleanup=null;
+
+function show(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function home(){stop();show("home")}
+function category(id){
+ stop();selected=id;
+ document.getElementById("categoryTitle").textContent=data[id].title;
+ document.getElementById("gameCards").innerHTML=data[id].games.map(g=>
+ `<div class="game" onclick="start('${g[0]}')"><div class="emoji">${g[2]}</div><h3>${g[1]}</h3><small>Oyuna başla →</small></div>`
+ ).join("");
+ show("catalog");
+}
+function backCatalog(){stop();category(selected)}
+function stop(){
+ if(cleanup){cleanup();cleanup=null}
+ document.getElementById("stage").innerHTML='<div id="hud"></div>';
+ document.getElementById("controls").innerHTML="";
+}
+function start(id){
+ stop();show("playing");
+ const names={car:"3D Araba Sürüşü",race:"3D Pist Yarışı",football:"3D Futbol",penalty:"Penaltı Oyunu",runner:"Neon Koşucu",target:"Renkli Hedefler",adventure:"Keşif Dünyası"};
+ document.getElementById("playingTitle").textContent=names[id];
+ if(id==="car"||id==="race")carGame();
+ else if(id==="football"||id==="penalty")footballGame();
+ else simpleGame(id);
+}
+function setup(){
+ if(!window.THREE){
+  document.getElementById("stage").textContent="3D oyun için internet bağlantısı gerekiyor. Sayfayı yenileyip tekrar dene.";
+  return null;
+ }
+ const stage=document.getElementById("stage");
+ stage.innerHTML='<div id="hud"></div>';
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x91bce5);
+ scene.fog=new THREE.Fog(0x91bce5,45,130);
+ const camera=new THREE.PerspectiveCamera(60,stage.clientWidth/stage.clientHeight,.1,300);
+ const renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(stage.clientWidth,stage.clientHeight);
+ renderer.shadowMap.enabled=true;
+ stage.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x536078,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2);
+ sun.position.set(-10,20,10);sun.castShadow=true;scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x43834b}));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ let alive=true;
+ function resize(){
+  if(!alive)return;
+  camera.aspect=stage.clientWidth/stage.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(stage.clientWidth,stage.clientHeight);
+ }
+ window.addEventListener("resize",resize);
+ return {scene,camera,renderer,finish(){
+  alive=false;window.removeEventListener("resize",resize);renderer.dispose();
+ }};
+}
+
+function carGame(){
+ const world=setup();if(!world)return;
+ const {scene,camera,renderer,finish}=world;
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(14,180),new THREE.MeshStandardMaterial({color:0x303642}));
+ road.rotation.x=-Math.PI/2;road.position.y=.03;scene.add(road);
+ for(let z=-85;z<85;z+=8){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(.15,.04,3),new THREE.MeshStandardMaterial({color:0xffffff}));
+  dash.position.set(0,.07,z);scene.add(dash);
+ }
+ const car=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4),new THREE.MeshStandardMaterial({color:0x09aee8,metalness:.5,roughness:.3}));
+ body.position.y=.85;body.castShadow=true;car.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,.8,1.8),new THREE.MeshStandardMaterial({color:0x172b43,metalness:.4}));
+ cabin.position.set(0,1.55,-.25);car.add(cabin);
+ for(const x of [-1,1])for(const z of [-1.3,1.3]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.25,20),new THREE.MeshStandardMaterial({color:0x111111}));
+  wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel);
+ }
+ scene.add(car);
+ const obstacles=[];
+ for(let i=0;i<10;i++){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.2,1.5),new THREE.MeshStandardMaterial({color:0xf0a52d}));
+  o.position.set((Math.random()-.5)*8,.6,-15-i*13);scene.add(o);obstacles.push(o);
+ }
+ const keys={};let left=false,right=false,gas=false,brake=false,lane=0,speed=0,score=0,cam=0;
+ function down(e){keys[e.key.toLowerCase()]=true}
+ function up(e){keys[e.key.toLowerCase()]=false}
+ window.addEventListener("keydown",down);window.addEventListener("keyup",up);
+ document.getElementById("controls").innerHTML=
+ '<button id="left">◀ Sol</button><button id="right">Sağ ▶</button><button id="gas">Gaz</button><button id="brake">Fren</button><button id="camera">Kamera: Takip</button><button id="reset">Yeniden başlat</button>';
+ function hold(id,set){const b=document.getElementById(id);b.onpointerdown=()=>set(true);b.onpointerup=b.onpointerleave=()=>set(false)}
+ hold("left",v=>left=v);hold("right",v=>right=v);hold("gas",v=>gas=v);hold("brake",v=>brake=v);
+ document.getElementById("camera").onclick=()=>{
+  cam=(cam+1)%3;
+  document.getElementById("camera").textContent=["Kamera: Takip","Kamera: Kokpit","Kamera: Yan"][cam];
+ };
+ document.getElementById("reset").onclick=()=>{lane=0;speed=0;score=0;car.position.set(0,0,0)};
+ camera.position.set(0,5,9);camera.lookAt(0,0,0);
+ let running=true;
+ function frame(){
+  if(!running)return;
+  requestAnimationFrame(frame);
+  if(keys.arrowleft||keys.a||left)lane-=.13;
+  if(keys.arrowright||keys.d||right)lane+=.13;
+  lane=Math.max(-5,Math.min(5,lane));
+  if(keys.arrowup||keys.w||gas)speed=Math.min(1.6,speed+.018);
+  else speed=Math.max(.2,speed-.005);
+  if(keys.arrowdown||keys.s||brake)speed=Math.max(0,speed-.04);
+  car.position.x+=(lane-car.position.x)*.15;
+  obstacles.forEach(o=>{
+   o.position.z+=speed*.7;
+   if(o.position.z>8){o.position.z=-120;score+=10}
+  });
+  if(cam===0){
+   camera.position.lerp(new THREE.Vector3(car.position.x,4.8,9),.08);
+   camera.lookAt(car.position.x,0,-4);
+  }else if(cam===1){
+   camera.position.set(car.position.x,1.7,1.2);
+   camera.lookAt(car.position.x,1,-15);
+  }else{
+   camera.position.lerp(new THREE.Vector3(car.position.x+8,4,3),.08);
+   camera.lookAt(car.position.x,0,-5);
+  }
+  document.getElementById("hud").innerHTML=
+   `<span class="pill">Hız: ${Math.round(speed*100)} km/sa</span><span class="pill">Puan: ${score}</span>`;
+  renderer.render(scene,camera);
+ }
+ frame();
+ cleanup=()=>{running=false;finish();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up)};
+ document.getElementById("instructions").textContent="WASD veya ok tuşlarıyla sür. Gaz ve fren düğmelerini de kullanabilirsin. Kamera düğmesiyle üç görünüm arasında geçiş yap.";
+}
+
+function footballGame(){
+ const world=setup();if(!world)return;
+ const {scene,camera,renderer,finish}=world;
+ scene.background=new THREE.Color(0x8fc7ee);
+ const field=new THREE.Mesh(new THREE.PlaneGeometry(48,75),new THREE.MeshStandardMaterial({color:0x258448}));
+ field.rotation.x=-Math.PI/2;field.position.y=.03;scene.add(field);
+ const white=new THREE.MeshStandardMaterial({color:0xffffff});
+ function mark(w,h,x,z){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.04,h),white);
+  m.position.set(x,.08,z);scene.add(m);
+ }
+ mark(48,.12,0,0);mark(.12,75,-24,0);mark(.12,75,24,0);mark(48,.12,0,-37);
+ const goal=new THREE.Mesh(new THREE.BoxGeometry(12,4,.3),new THREE.MeshStandardMaterial({color:0xffffff,wireframe:true}));
+ goal.position.set(0,2,-35);scene.add(goal);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.65,24,18),new THREE.MeshStandardMaterial({color:0xffffff}));
+ ball.position.set(0,.65,9);scene.add(ball);
+ const player=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.3,5,10),new THREE.MeshStandardMaterial({color:0x176de0}));
+ player.position.set(0,1,16);scene.add(player);
+ const keys={};let vx=0,vz=0,goals=0,shots=0,cam=0,running=true;
+ function down(e){keys[e.key.toLowerCase()]=true}
+ function up(e){keys[e.key.toLowerCase()]=false}
+ window.addEventListener("keydown",down);window.addEventListener("keyup",up);
+ camera.position.set(0,14,28);camera.lookAt(0,0,-6);
+ document.getElementById("controls").innerHTML=
+ '<button id="shoot">⚽ ŞUT ÇEK</button><button id="resetBall">Topu geri getir</button><button id="changeCam">Kamera değiştir</button>';
+ document.getElementById("shoot").onclick=()=>{
+  const dx=ball.position.x-player.position.x;
+  const dz=ball.position.z-player.position.z;
+  if(Math.abs(dx)<5&&Math.abs(dz)<9){
+   vx=dx*.025;vz=-.9;shots++;
+  }
+ };
+ document.getElementById("resetBall").onclick=()=>{ball.position.set(0,.65,9);vx=0;vz=0};
+ document.getElementById("changeCam").onclick=()=>cam=(cam+1)%2;
+ function frame(){
+  if(!running)return;
+  requestAnimationFrame(frame);
+  if(keys.arrowleft||keys.a)player.position.x=Math.max(-19,player.position.x-.2);
+  if(keys.arrowright||keys.d)player.position.x=Math.min(19,player.position.x+.2);
+  if(keys.arrowup||keys.w)player.position.z=Math.max(8,player.position.z-.2);
+  if(keys.arrowdown||keys.s)player.position.z=Math.min(30,player.position.z+.2);
+  ball.position.x+=vx;ball.position.z+=vz;
+  vx*=.985;vz*=.985;
+  if(ball.position.z<-34&&Math.abs(ball.position.x)<5.8){
+   goals++;ball.position.set(0,.65,9);vx=0;vz=0;
+  }
+  if(ball.position.z<-40||Math.abs(ball.position.x)>23){
+   ball.position.set(0,.65,9);vx=0;vz=0;
+  }
+  if(cam===0){
+   camera.position.lerp(new THREE.Vector3(player.position.x,14,player.position.z+13),.08);
+   camera.lookAt(0,0,-8);
+  }else{
+   camera.position.set(0,30,0);camera.lookAt(0,0,-8);
+  }
+  document.getElementById("hud").innerHTML=
+   `<span class="pill">Gol: ${goals}</span><span class="pill">Şut: ${shots}</span>`;
+  renderer.render(scene,camera);
+ }
+ frame();
+ cleanup=()=>{running=false;finish();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up)};
+ document.getElementById("instructions").textContent="WASD veya ok tuşlarıyla futbolcuyu hareket ettir. Topa yaklaşınca ŞUT ÇEK düğmesine bas. Kaleye giren top gol olur!";
+}
+
+function simpleGame(id){
+ const stage=document.getElementById("stage");
+ stage.innerHTML='<canvas id="mini" width="900" height="500"></canvas>';
+ const c=document.getElementById("mini"),ctx=c.getContext("2d");
+ let x=450,y=350,score=0,alive=true;
+ function draw(){
+  if(!alive)return;
+  ctx.clearRect(0,0,900,500);
+  const g=ctx.createLinearGradient(0,0,0,500);
+  g.addColorStop(0,"#243d75");g.addColorStop(1,"#080d1d");
+  ctx.fillStyle=g;ctx.fillRect(0,0,900,500);
+  ctx.fillStyle="#25d9ff";ctx.font="bold 32px Arial";
+  ctx.fillText("OZAN GAME",25,45);
+  ctx.fillStyle="#8c5cff";ctx.fillRect(x-20,y-20,40,40);
+  ctx.fillStyle="white";ctx.font="22px Arial";
+  ctx.fillText("Puan: "+score,25,85);
+  requestAnimationFrame(draw);
+ }
+ function move(e){
+  if(e.key==="ArrowLeft"||e.key==="a")x-=20;
+  if(e.key==="ArrowRight"||e.key==="d")x+=20;
+  if(e.key==="ArrowUp"||e.key==="w")y-=20;
+  if(e.key==="ArrowDown"||e.key==="s")y+=20;
+  x=Math.max(20,Math.min(880,x));y=Math.max(100,Math.min(480,y));score++;
+ }
+ window.addEventListener("keydown",move);draw();
+ cleanup=()=>{alive=false;window.removeEventListener("keydown",move)};
+ document.getElementById("controls").innerHTML="<button onclick='alert(\"WASD veya ok tuşlarıyla hareket et!\")'>Nasıl oynanır?</button>";
+ document.getElementById("instructions").textContent="Bu kategori için daha fazla 3D oyun sonraki güncellemelerde eklenecek.";
+}
+</script>
+</body>
+</html>
+
